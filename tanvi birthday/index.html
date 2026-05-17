@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy 6 Months, Tanvi! ❤️</title>
+    <!-- Canvas Confetti Library for the explosion effect -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    
+    <style>
+        :root {
+            --bg-color: #0b0b0b;
+            --card-bg: #141414;
+            --accent-color: #ff4d6d;
+            --text-color: #ffffff;
+            --muted-text: #777777;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 30px 20px;
+            overflow-x: hidden;
+        }
+
+        /* Ambient background glow */
+        body::before {
+            content: '';
+            position: absolute;
+            width: 400px;
+            height: 400px;
+            background: var(--accent-color);
+            border-radius: 50%;
+            filter: blur(180px);
+            opacity: 0.12;
+            z-index: -1;
+            top: 20%;
+        }
+
+        .container {
+            text-align: center;
+            max-width: 480px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        header h1 {
+            font-size: 1.9rem;
+            font-weight: 600;
+            letter-spacing: -0.5px;
+            margin-bottom: 6px;
+        }
+
+        header p {
+            color: var(--muted-text);
+            font-size: 0.9rem;
+        }
+
+        /* MUSIC PLAYER COMPONENT */
+        .music-player {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 30px;
+            padding: 10px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin: 0 auto;
+            width: fit-content;
+            gap: 15px;
+        }
+
+        .play-btn {
+            background: var(--accent-color);
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            transition: transform 0.2s;
+        }
+
+        .play-btn:hover { transform: scale(1.08); }
+
+        .track-info {
+            font-size: 0.85rem;
+            color: #e0e0e0;
+            font-weight: 500;
+        }
+
+        /* Animated Music Waves */
+        .audio-waves {
+            display: flex;
+            align-items: flex-end;
+            gap: 3px;
+            height: 15px;
+            width: 30px;
+        }
+
+        .wave-bar {
+            width: 3px;
+            height: 5px;
+            background-color: var(--accent-color);
+            border-radius: 3px;
+            transition: height 0.2s ease;
+        }
+
+        .playing .wave-bar {
+            animation: bounce 0.8s ease infinite alternate;
+        }
+        .playing .wave-bar:nth-child(2) { animation-delay: 0.2s; }
+        .playing .wave-bar:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes bounce {
+            10% { height: 4px; }
+            100% { height: 16px; }
+        }
+
+        /* MAIN NOTE GENERATOR CARD */
+        .card {
+            background-color: var(--card-bg);
+            border: 1px solid #222;
+            border-radius: 24px;
+            padding: 45px 30px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6);
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), border-color 0.3s;
+            cursor: pointer;
+            min-height: 220px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .card:hover {
+            transform: scale(1.02);
+            border-color: #333;
+        }
+
+        .heart-icon {
+            font-size: 2.8rem;
+            color: var(--accent-color);
+            margin-bottom: 15px;
+            animation: pulse 1.5s infinite;
+            display: inline-block;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.08); }
+            100% { transform: scale(1); }
+        }
+
+        .message-text {
+            font-size: 1.15rem;
+            line-height: 1.6;
+            font-weight: 500;
+            color: #f0f0f0;
+            transition: opacity 0.2s ease;
+        }
+
+        /* POLAROID MEMORY GRID */
+        .polaroid-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        .polaroid {
+            background: #ffffff;
+            padding: 8px 8px 20px 8px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+            transform: rotate(var(--r));
+            transition: transform 0.3s ease;
+            cursor: pointer;
+            aspect-ratio: 1 / 1.25;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .polaroid:hover {
+            transform: scale(1.1) rotate(0deg) !important;
+            z-index: 10;
+        }
+
+        .photo-placeholder {
+            background: #e5e5e5;
+            width: 100%;
+            height: 110px; /* Locked height so it stays perfectly uniform */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #888;
+            font-size: 1.2rem;
+            font-weight: bold;
+            overflow: hidden;
+        }
+
+        .photo-placeholder img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .polaroid-caption {
+            font-family: 'Georgia', serif;
+            color: #222;
+            font-size: 0.7rem;
+            font-weight: bold;
+            text-align: center;
+            margin-top: 8px;
+        }
+
+        .hint {
+            font-size: 0.8rem;
+            color: var(--muted-text);
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- Minimal Music Bar -->
+        <div class="music-player" id="playerContainer">
+            <button class="play-btn" onclick="toggleMusic()" id="playBtn">▶</button>
+            <span class="track-info">Somethin' Stupid.mp3</span>
+            <div class="audio-waves" id="waves">
+                <div class="wave-bar"></div>
+                <div class="wave-bar"></div>
+                <div class="wave-bar"></div>
+            </div>
+        </div>
+
+        <!-- Audio Element linking directly to Frank Sinatra -->
+        <audio id="bgMusic" loop src="Something Stupid.mp3"></audio>
+
+        <header>
+            <h1>Happy 6 Months, Tanvi! ✨</h1>
+            <p>A small celebration of half a year together.</p>
+        </header>
+
+        <!-- Main Interactive Generator -->
+        <div class="card" onclick="generateNote()">
+            <div class="heart-icon" id="heart">❤️</div>
+            <p class="message-text" id="message">Tap the heart to uncover a note...</p>
+        </div>
+
+        <p class="hint">Our Favorite Moments ↓</p>
+
+        <!-- Polaroid Mini-Gallery -->
+        <div class="polaroid-grid">
+            <!-- Polaroid 1 -->
+            <div class="polaroid" style="--r: -4deg;">
+                <div class="photo-placeholder">
+                    <img src="day1.jpg.jpeg" onerror="this.style.display='none'; this.parentNode.innerText='✨'">
+                </div>
+                <div class="polaroid-caption">Day One 🤍</div>
+            </div>
+            
+            <!-- Polaroid 2 -->
+            <div class="polaroid" style="--r: 2deg;">
+                <div class="photo-placeholder"><img src="bestdate.jpg.jpeg"></div>
+                <div class="polaroid-caption">Best Date</div>
+            </div>
+
+            <!-- Polaroid 3 -->
+            <div class="polaroid" style="--r: -2deg;">
+                <div class="photo-placeholder"><img src="inside joke.jpg.jpeg"></div>
+                <div class="polaroid-caption">Inside Joke</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- CUSTOMIZE YOUR NOTES HERE ---
+        const reasons = [
+            "Happy 6 months, Tanvi! Time flies when I'm with you. 🤍",
+            "I still remember November 18th perfectly. Best day ever.",
+            "You are my absolute favorite person to talk to.",
+            "Thank you for matching my energy and making me laugh every single day.",
+            "Just a reminder that you're incredibly beautiful, inside and out.",
+            "6 months down, a lifetime to go. I love you so much! ✨",
+            "You make everything ten times better just by being there.",
+            "I'm so lucky to have you in my life. Happy half-year anniversary!"
+        ];
+
+        let lastIndex = -1;
+
+        function generateNote() {
+            const messageEl = document.getElementById('message');
+            const heartEl = document.getElementById('heart');
+            
+            confetti({
+                particleCount: 110,
+                spread: 70,
+                origin: { y: 0.65 },
+                colors: ['#ff4d6d', '#ff758f', '#ffb3c1', '#ffffff']
+            });
+
+            heartEl.style.animation = 'none';
+            setTimeout(() => { heartEl.style.animation = 'pulse 1.5s infinite'; }, 10);
+
+            messageEl.style.opacity = 0;
+            
+            setTimeout(() => {
+                let randomIndex;
+                do {
+                    randomIndex = Math.floor(Math.random() * reasons.length);
+                } while (randomIndex === lastIndex && reasons.length > 1);
+                
+                lastIndex = randomIndex;
+                messageEl.textContent = reasons[randomIndex];
+                messageEl.style.opacity = 1;
+            }, 150);
+        }
+
+        function toggleMusic() {
+            const audio = document.getElementById('bgMusic');
+            const btn = document.getElementById('playBtn');
+            const container = document.getElementById('playerContainer');
+
+            if (audio.paused) {
+                audio.volume = 0.4;
+                audio.play().catch(e => console.log("Audio play blocked."));
+                btn.textContent = "❚❚";
+                container.classList.add('playing');
+            } else {
+                audio.pause();
+                btn.textContent = "▶";
+                container.classList.remove('playing');
+            }
+        }
+    </script>
+</body>
+</html>
